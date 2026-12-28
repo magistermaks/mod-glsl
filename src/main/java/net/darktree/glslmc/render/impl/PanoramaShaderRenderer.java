@@ -74,7 +74,8 @@ public final class PanoramaShaderRenderer extends PanoramaRenderer {
 //			texture.apply(TextureContents.createMissing());
 //			return texture;
 
-			throw new RuntimeException("Missing texture!");
+//			throw new RuntimeException("Missing texture!");
+			return textures.getTexture(Identifier.withDefaultNamespace("block/dirt"));
 		}
 	}
 

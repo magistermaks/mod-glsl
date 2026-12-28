@@ -11,5 +11,10 @@ Simple website to export shader resource packs https://magistermaks.github.io/mo
 #### Download
 This mod is available for download on both [Modrinth](https://modrinth.com/mod/glsl-panorama) and [Curseforge](https://www.curseforge.com/minecraft/mc-mods/glsl-panorama).
 
-#### License
-This project is licensed under LGPL. (see [LICENSE](LICENSE))
+### AI Policy
+This project follows strict no no-AI policy.
+No AI generated code, assets or other works may be submitted to this project.
+
+### License
+- The source code is licensed under the LGPL 3.0, see [LICENSE](LICENSE)
+- All assets (files under the `src/main/resources/assets/` directory) are All Rights Reserved

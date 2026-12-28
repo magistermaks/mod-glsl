@@ -29,8 +29,8 @@ public abstract class CubeMapMixin {
 			int width = window.getScreenWidth();
 			int height = window.getScreenHeight();
 
-			float mx = (float) client.mouseHandler.xpos() / (float) width;
-			float my = (float) client.mouseHandler.ypos() / (float) height;
+			float mx = (float) client.mouseHandler.getScaledXPos(window) / (float) width;
+			float my = (float) client.mouseHandler.getScaledYPos(window) / (float) height;
 
 			time += client.getDeltaTracker().getGameTimeDeltaTicks();
 			PanoramaRenderer.getInstance().render(client, time / 60, frame, mx, my, width, height);

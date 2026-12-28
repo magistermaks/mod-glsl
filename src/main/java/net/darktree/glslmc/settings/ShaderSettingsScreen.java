@@ -43,15 +43,15 @@ public class ShaderSettingsScreen extends OptionsSubScreen {
 		this.list.addSmall(Options.ENABLED, Options.QUALITY);
 	}
 
-	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		// Disable quality slider when the shaders are off
-		if (list != null && list.findOption(Options.QUALITY) instanceof AbstractWidget widget) {
-			widget.active = Options.get().enabled;
-		}
-
-		super.extractRenderState(graphics, mouseX, mouseY, a);
-	}
+//	@Override
+//	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+//		// Disable quality slider when the shaders are off
+//		if (list != null && list.findOption(Options.QUALITY) instanceof AbstractWidget widget) {
+//			widget.active = Options.get().enabled;
+//		}
+//
+//		super.extractRenderState(graphics, mouseX, mouseY, a);
+//	}
 
 	@Override
 	public void removed() {

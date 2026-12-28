@@ -28,7 +28,7 @@ public class ScalableCanvas implements Closeable {
 	}
 
 	public void blitInto(GpuTextureView view) {
-		input.blitAndBlendToTexture(view, null);
+		input.blitAndBlendToTexture(view);
 	}
 
 	@Override

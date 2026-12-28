@@ -3,7 +3,7 @@ package net.darktree.glslmc.mixin;
 import com.google.common.collect.ImmutableMap;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.renderpearl.api.device.GpuDevice;
+import com.mojang.blaze3d.pipeline.PipelineBuilder;
 import com.mojang.renderpearl.api.pipeline.ShaderType;
 import net.darktree.glslmc.PanoramaClient;
 import net.darktree.glslmc.render.PanoramaRenderer;
@@ -15,6 +15,7 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.apache.commons.io.IOUtils;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -106,7 +107,7 @@ public class ShaderLoaderMixin {
 			method = "apply",
 			at = @At("TAIL")
 	)
-	protected void onApplyDone(GpuDevice device, @Coerce Record compilations, CallbackInfo ci) {
+	protected void onApplyDone(PipelineBuilder pipelineBuilder, @Coerce Object compilations, CallbackInfo ci) {
 		PanoramaRenderer.reload();
 	}
 

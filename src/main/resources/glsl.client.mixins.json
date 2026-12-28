@@ -8,8 +8,7 @@
 		"CubeMapMixin",
 		"ShaderLoaderMixin",
 		"PanoramaMixin",
-		"MouseHandlerMixin",
-		"GlslCompilerMixin"
+		"MouseHandlerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

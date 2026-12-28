@@ -2,6 +2,7 @@ package net.darktree.glslmc.render.impl;
 
 import com.mojang.blaze3d.buffers.Std140Builder;
 import com.mojang.blaze3d.buffers.Std140SizeCalculator;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
@@ -21,17 +22,17 @@ import net.darktree.glslmc.render.ScalableCanvas;
 import net.darktree.glslmc.settings.Options;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MappableRingBuffer;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.texture.SimpleTexture;
-import net.minecraft.client.renderer.texture.TextureContents;
-import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.client.renderer.RenderPassLayouts;
+import net.minecraft.client.renderer.texture.*;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.joml.Vector4f;
 import org.joml.Vector4fc;
+import org.jspecify.annotations.NullMarked;
 
 import java.util.Optional;
 
+@NullMarked
 public final class PanoramaShaderRenderer extends PanoramaRenderer {
 
 	private static final Optional<Vector4fc> CLEAR_COLOR = Optional.of(new Vector4f(0, 0, 0, 1));
@@ -54,14 +55,14 @@ public final class PanoramaShaderRenderer extends PanoramaRenderer {
 			.get();
 
 	private final GpuBuffer vbo;
-	private final CompiledRenderPipeline pipeline;
+//	private final CompiledRenderPipeline pipeline;
 	private final GpuTextureView texture;
 	private final MappableRingBuffer ubo;
 
 	private final ScalableCanvas canvas;
 	private final ScalableCanvas backbuffer;
 
-	private AbstractTexture getTexture(Identifier identifier) {
+	private TextureHandle getTexture(Identifier identifier) {
 		Minecraft client = Minecraft.getInstance();
 		ResourceManager resources = client.getResourceManager();
 		TextureManager textures = client.getTextureManager();
@@ -69,9 +70,11 @@ public final class PanoramaShaderRenderer extends PanoramaRenderer {
 		if (resources.getResource(identifier).isPresent()) {
 			return textures.getTexture(identifier);
 		} else {
-			SimpleTexture texture = new SimpleTexture(identifier);
-			texture.apply(TextureContents.createMissing());
-			return texture;
+//			TextureHandle texture = textures.getTexture(identifier);
+//			texture.apply(TextureContents.createMissing());
+//			return texture;
+
+			throw new RuntimeException("Missing texture!");
 		}
 	}
 
@@ -80,20 +83,20 @@ public final class PanoramaShaderRenderer extends PanoramaRenderer {
 		this.backbuffer = new ScalableCanvas();
 		this.ubo = new MappableRingBuffer(() -> "Panorama UBO", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_MAP_WRITE, UBO_SIZE);
 
-		RenderPipeline pipeline = RenderPipeline.builder()
-				.withLocation(PanoramaClient.id("panorama"))
-				.withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
-				.withVertexShader(VERTEX_SHADER_ID)
-				.withFragmentShader(FRAGMENT_SHADER_ID)
-				.withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
-				.withBindGroupLayout(UNIFORM_LAYOUT)
-				.withColorTargetState(ColorTargetState.DEFAULT)
-				.build();
+//		RenderPipeline pipeline = RenderPipeline.builder()
+//				.withLocation(PanoramaClient.id("panorama"))
+//				.withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
+//				.withVertexShader(VERTEX_SHADER_ID)
+//				.withFragmentShader(FRAGMENT_SHADER_ID)
+//				.withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+//				.withBindGroupLayout(UNIFORM_LAYOUT)
+//				.withColorTargetState(ColorTargetState.DEFAULT)
+//				.build();
 
-		this.pipeline = RenderSystem.getCompiledPipeline(pipeline);
+//		this.pipeline = RenderSystem.getCompiledPipeline(pipeline, );
 
 		// check if the image.png was provided
-		this.texture = getTexture(TEXTURE_ID).getTextureView();
+		this.texture = getTexture(TEXTURE_ID).textureView();
 
 		// bake buffer data
 		try (ByteBufferBuilder buffer = ByteBufferBuilder.exactlySized(DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize() * 6)) {
@@ -111,7 +114,7 @@ public final class PanoramaShaderRenderer extends PanoramaRenderer {
 		}
 
 		// clear backbuffer
-		RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Clear Backbuffer", backbuffer.getColorView(), CLEAR_COLOR).close();
+		RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Clear Backbuffer", RenderPassLayouts.COLOR_ONLY, backbuffer.getColorView(), CLEAR_COLOR).close();
 	}
 
 	@Override
@@ -142,9 +145,19 @@ public final class PanoramaShaderRenderer extends PanoramaRenderer {
 				.putFloat(right ? 1.0f : 0.0f);
 		}
 
-		try (RenderPass pass = device.createCommandEncoder().createRenderPass(() -> "Panorama", canvas.getColorView(), CLEAR_COLOR)) {
+		RenderPipeline pipeline = RenderPipeline.builder()
+				.withLocation(PanoramaClient.id("panorama"))
+				.withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
+				.withVertexShader(VERTEX_SHADER_ID)
+				.withFragmentShader(FRAGMENT_SHADER_ID)
+				.withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+				.withBindGroupLayout(UNIFORM_LAYOUT)
+				.withColorTargetState(ColorTargetState.DEFAULT)
+				.build();
+
+		try (RenderPass pass = device.createCommandEncoder().createRenderPass(() -> "Panorama", RenderPassLayouts.COLOR_ONLY, canvas.getColorView(), CLEAR_COLOR)) {
 			pass.setVertexBuffer(0, vbo.slice());
-			pass.setPipeline(pipeline);
+			pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, pass.activeSubpass()));
 
 			pass.setUniform("info", this.ubo.currentBuffer());
 			pass.setUniform("image", texture, sampler);

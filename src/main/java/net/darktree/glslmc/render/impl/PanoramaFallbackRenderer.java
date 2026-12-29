@@ -18,17 +18,13 @@ public final class PanoramaFallbackRenderer extends PanoramaRenderer {
 	private final int foreground;
 	private final List<Component> text = new ArrayList<>();
 
-	public PanoramaFallbackRenderer(int background, int foreground, List<String> details) {
+	public PanoramaFallbackRenderer(int background, int foreground) {
 		this.background = background;
 		this.foreground = foreground;
 
 		text.add(TEXT_TOP);
 		text.add(TEXT_BOTTOM);
 		text.add(Component.empty());
-
-		for (String detail : details) {
-			text.add(Component.literal(detail));
-		}
 	}
 
 	@Override
@@ -47,4 +43,8 @@ public final class PanoramaFallbackRenderer extends PanoramaRenderer {
 		}
 	}
 
+	@Override
+	public void feedDebugData(String info) {
+		text.add(Component.literal(info));
+	}
 }

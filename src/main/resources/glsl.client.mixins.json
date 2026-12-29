@@ -4,11 +4,12 @@
 	"package": "net.darktree.glslmc.mixin",
 	"compatibilityLevel": "JAVA_22",
 	"client": [
-		"KeyboardMixin",
 		"CubeMapMixin",
-		"ShaderLoaderMixin",
+		"GlslCompilerMixin",
+		"KeyboardMixin",
+		"MouseHandlerMixin",
 		"PanoramaMixin",
-		"MouseHandlerMixin"
+		"ShaderLoaderMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

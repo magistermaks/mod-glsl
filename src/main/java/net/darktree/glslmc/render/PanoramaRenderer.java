@@ -3,13 +3,10 @@ package net.darktree.glslmc.render;
 import net.darktree.glslmc.PanoramaClient;
 import net.darktree.glslmc.render.impl.PanoramaFallbackRenderer;
 import net.darktree.glslmc.render.impl.PanoramaShaderRenderer;
+import net.darktree.glslmc.render.impl.PanoramaWrappedRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
 public abstract class PanoramaRenderer {
 
@@ -17,24 +14,14 @@ public abstract class PanoramaRenderer {
 	public static final Identifier FRAGMENT_SHADER_ID = PanoramaClient.id("panorama/shader.frag");
 	public static final Identifier TEXTURE_ID = PanoramaClient.id("panorama/texture.png");
 
-	private static final List<String> DETAILS = new ArrayList<>();
 	private static PanoramaRenderer INSTANCE = null;
 
 	private static PanoramaRenderer instantiate() {
-		try {
-			return new PanoramaShaderRenderer();
-		} catch (Exception exception) {
-			PanoramaClient.LOGGER.error("Failed to create panorama renderer: {}", exception.getMessage());
-		}
+		return new PanoramaWrappedRenderer(PanoramaShaderRenderer::new,
 
-		// this will draw a basic error screen and direct the user to read the logs
-		return new PanoramaFallbackRenderer(0xFFEF323D, 0xFFFFFFFF, DETAILS);
-	}
-
-	private static PanoramaRenderer create() {
-		PanoramaRenderer renderer = instantiate();
-		DETAILS.clear();
-		return renderer;
+				// this will draw a basic error screen and direct the user to read the logs
+				() -> new PanoramaFallbackRenderer(0xFFEF323D, 0xFFFFFFFF)
+		);
 	}
 
 	public static void reload() {
@@ -46,14 +33,29 @@ public abstract class PanoramaRenderer {
 
 	public static PanoramaRenderer getInstance() {
 		if (INSTANCE == null) {
-			INSTANCE = create();
+			INSTANCE = instantiate();
 		}
 
 		return INSTANCE;
 	}
 
 	public static void addDebugInfo(String info) {
-		Collections.addAll(DETAILS, info.split("\n"));
+		PanoramaRenderer renderer = INSTANCE;
+
+		if (renderer == null) {
+			return;
+		}
+
+		for (String s : info.split("\n")) {
+			renderer.feedDebugData(s);
+		}
+	}
+
+	/**
+	 * Feed additional error data to the panorama to show
+	 */
+	public void feedDebugData(String info) {
+		// do nothing
 	}
 
 	/**

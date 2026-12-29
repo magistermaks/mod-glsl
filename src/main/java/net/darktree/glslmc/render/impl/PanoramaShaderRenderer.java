@@ -55,7 +55,7 @@ public final class PanoramaShaderRenderer extends PanoramaRenderer {
 			.get();
 
 	private final GpuBuffer vbo;
-//	private final CompiledRenderPipeline pipeline;
+	private final RenderPipeline pipeline;
 	private final GpuTextureView texture;
 	private final MappableRingBuffer ubo;
 
@@ -84,17 +84,15 @@ public final class PanoramaShaderRenderer extends PanoramaRenderer {
 		this.backbuffer = new ScalableCanvas();
 		this.ubo = new MappableRingBuffer(() -> "Panorama UBO", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_MAP_WRITE, UBO_SIZE);
 
-//		RenderPipeline pipeline = RenderPipeline.builder()
-//				.withLocation(PanoramaClient.id("panorama"))
-//				.withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
-//				.withVertexShader(VERTEX_SHADER_ID)
-//				.withFragmentShader(FRAGMENT_SHADER_ID)
-//				.withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
-//				.withBindGroupLayout(UNIFORM_LAYOUT)
-//				.withColorTargetState(ColorTargetState.DEFAULT)
-//				.build();
-
-//		this.pipeline = RenderSystem.getCompiledPipeline(pipeline, );
+		this.pipeline = RenderPipeline.builder()
+				.withLocation(PanoramaClient.id("panorama"))
+				.withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
+				.withVertexShader(VERTEX_SHADER_ID)
+				.withFragmentShader(FRAGMENT_SHADER_ID)
+				.withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+				.withBindGroupLayout(UNIFORM_LAYOUT)
+				.withColorTargetState(ColorTargetState.DEFAULT)
+				.build();
 
 		// check if the image.png was provided
 		this.texture = getTexture(TEXTURE_ID).textureView();
@@ -126,9 +124,9 @@ public final class PanoramaShaderRenderer extends PanoramaRenderer {
 
 		canvas.resize((int) w, (int) h);
 
-		ButtonAccess button = ((ButtonAccess) client.mouseHandler);
-		boolean left = button.glsl_isLeftPressed();
-		boolean right = button.glsl_isRightPressed();
+		final ButtonAccess button = ((ButtonAccess) client.mouseHandler);
+		final boolean left = button.glsl_isLeftPressed();
+		final boolean right = button.glsl_isRightPressed();
 
 		RenderTarget target = Minecraft.getInstance().gameRenderer.mainRenderTarget();
 		GpuDevice device = RenderSystem.getDevice();
@@ -146,19 +144,9 @@ public final class PanoramaShaderRenderer extends PanoramaRenderer {
 				.putFloat(right ? 1.0f : 0.0f);
 		}
 
-		RenderPipeline pipeline = RenderPipeline.builder()
-				.withLocation(PanoramaClient.id("panorama"))
-				.withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
-				.withVertexShader(VERTEX_SHADER_ID)
-				.withFragmentShader(FRAGMENT_SHADER_ID)
-				.withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
-				.withBindGroupLayout(UNIFORM_LAYOUT)
-				.withColorTargetState(ColorTargetState.DEFAULT)
-				.build();
-
 		try (RenderPass pass = device.createCommandEncoder().createRenderPass(() -> "Panorama", RenderPassLayouts.COLOR_ONLY, canvas.getColorView(), CLEAR_COLOR)) {
 			pass.setVertexBuffer(0, vbo.slice());
-			pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, pass.activeSubpass()));
+			pass.setPipeline(RenderSystem.getCompiledPipeline(this.pipeline, pass.activeSubpass()));
 
 			pass.setUniform("info", this.ubo.currentBuffer());
 			pass.setUniform("image", texture, sampler);
